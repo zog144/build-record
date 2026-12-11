@@ -1,6 +1,6 @@
 # Build provenance contract, schema 1
 
-Status: experimental schema-1 contract, build-record 0.8.2. Implementations must
+Status: experimental schema-1 contract, build-record 0.9.0. Implementations must
 reject unsupported versions and unknown fields. Coordinate incompatible changes
 with consumers and introduce a new schema version; never reinterpret old records.
 `zog.build_record.model.validate` is the executable schema. This document specifies
@@ -44,6 +44,7 @@ All listed fields are required. Nullable fields are explicitly identified.
 | `attempt-result` | `attempt`, `outcome`, `finished_at`, `jobs`, `traces`, `outputs`, `summary` |
 | `package-output` | `package`, `attempt`, `artifacts` |
 | `generation` | `generation_id`, `assembly_result`, `packages`, `artifact`, `content_manifest`, `verification` |
+| `development-generation` | `generation_id`, `assembly_result`, `packages`, `integrity_policy`, `inventory` |
 | `generation-observation-snapshot` | `generation`, `generation_id`, `root_inventory_digest`, `observations`, `record_set_digest` |
 | `source-repository` | `location`, `normalization` |
 | `source-reference` | `repository`, `kind`, `value` |
@@ -523,3 +524,24 @@ must protect their record closure and required sources/materials. Owners impleme
 retention; this library deletes nothing. Logs may use a separate policy with loss
 reported honestly. Signing, public attestations, policy certification, global query
 indexes and producer integrations are outside this first pass.
+
+
+## Development integrity boundary (0.9.0)
+
+A `development-generation` binds an assembly result, package bindings, explicit
+`development` or `development-final-sha256` policy and the real
+`development-rootfs-inventory.json` artifact. A declared integrity gap is
+required. The assembly inputs must declare the same integrity policy. An ordinary
+`generation` cannot use assembly inputs explicitly declaring either development
+policy or the development-rootfs-inventory-v1 artifact format. Historical full
+assembly inputs without these declarations remain valid. Missing assembly
+references remain incomplete evidence, not proof of full integrity. This changes
+no historical record bytes or identities.
+
+Full-only audit, comparison and generation-observation snapshot contracts remain
+full-only. Successful artifact-byte verification of a development inventory JSON
+does not verify the root filesystem. Inspection reports
+`filesystem_contents_verified=false` even for publication-time SHA256 capture.
+
+See [development generation and source custody](../development-generation.md)
+for the producer verification precedence, shared exposure and deferred CAS contract.

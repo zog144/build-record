@@ -222,7 +222,7 @@ def inspect(bundle: dict) -> dict:
             inputs = get(start["inputs"]) if start else None
             if inputs:
                 require(inputs["package"] == data["package"], "output package mismatch")
-        elif kind == "generation":
+        elif kind in ("generation", "development-generation"):
             require(data["generation_id"] not in generations, "generation identity has conflicting manifests")
             generations[data["generation_id"]] = identity
             assembly = get(data["assembly_result"])
@@ -234,10 +234,22 @@ def inspect(bundle: dict) -> dict:
                                     for a in get(output)["artifacts"]]
                 # Do not mistake an incomplete graph for an inconsistent one.
                 if all(get(output) for output in assembly["outputs"]):
-                    for key in ("artifact", "content_manifest"):
+                    keys = ("inventory",) if kind == "development-generation" else ("artifact", "content_manifest")
+                    for key in keys:
                         require(data[key] in output_artifacts, "generation artifact not produced by assembly")
             if inputs:
                 require(inputs["purpose"] == "assembly", "generation needs assembly inputs")
+                if kind == "development-generation":
+                    require(inputs["options"].get("integrity_policy") == data["integrity_policy"],
+                            "development assembly policy differs")
+                else:
+                    # Legacy full assemblies did not declare an integrity policy.
+                    # Explicit development provenance cannot support a full generation.
+                    require(inputs["options"].get("integrity_policy") not in
+                            ("development", "development-final-sha256") and
+                            inputs["options"].get("artifact_format") !=
+                            "development-rootfs-inventory-v1",
+                            "full generation cannot use development assembly")
                 require({(x["output"], x["result"]) for x in inputs["dependencies"]} ==
                         {(x["output"], x["result"]) for x in data["packages"]},
                         "assembly dependencies differ from generation packages")
@@ -273,7 +285,11 @@ def inspect(bundle: dict) -> dict:
         root = records[identity]
         data = root["data"]
         subject = {"record": identity, "kind": root["kind"], "gaps": root["gaps"]}
-        if root["kind"] == "generation":
+        if root["kind"] in ("generation", "development-generation"):
+            if root["kind"] == "development-generation":
+                subject["integrity_policy"] = data["integrity_policy"]
+                subject["filesystem_contents_verified"] = False
+                subject["inventory_scope"] = "metadata-only" if data["integrity_policy"] == "development" else "publication-sha256-capture"
             subject["generation_id"] = data["generation_id"]
             subject["assembly_result"] = data["assembly_result"]
             packages = []

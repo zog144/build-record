@@ -62,7 +62,7 @@ of uncertain results need a separate versioned extension.
 
 Image-build commit `6ef51f2d498159b7d667be0322a977563de994c5` introduced
 `image-build-integration-observations-v1` and
-`image-build-candidate-verifications-v1`. Build-record 0.8.2 has a strict adapter in
+`image-build-candidate-verifications-v1`. Build-record 0.9.0 has a strict adapter in
 `zog.build_record.image_build`. It recomputes producer observation identities, rejects
 unknown schema versions/fields, binds published envelopes to the canonical generation
 root, and canonicalizes named terminal results as `verification-execution` records.
@@ -206,3 +206,17 @@ and dependency/history membership are distinguished. The indexes are owner state
 not a new build-record schema. Rootfs serialization/retention and publication remain
 producer responsibilities; the schema's artifact descriptor is not an inventory-file
 substitute for actual rootfs archive bytes.
+
+
+## Development generation admission
+
+Pin the exact reviewed 0.9.0 successor commit and wheel digest for development
+generation support. The capability constant DEVELOPMENT_GENERATION_CONTRACT
+remains development-generation-v1; it is not a substitute for the exact version
+and installed byte identity. Do not upgrade the current Fonts runtime as part
+of this source handoff. Full-only consumers must not interpret development
+generation records as ordinary full generations.
+
+See [development generation and source custody](../development-generation.md)
+for the role-aware artifact verification contract and deferred physical storage
+migration.

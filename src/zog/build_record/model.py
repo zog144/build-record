@@ -366,6 +366,17 @@ def validate(record: Any) -> None:
             require(bool(record["gaps"]), "legacy output must explain missing provenance")
         else:
             digest(data["attempt"])
+    elif kind == "development-generation":
+        fields(data, "generation_id assembly_result packages integrity_policy inventory")
+        text(data["generation_id"])
+        digest(data["assembly_result"])
+        output_bindings(data["packages"], nonempty=True)
+        require(data["integrity_policy"] in ("development", "development-final-sha256"),
+                "invalid development integrity policy")
+        artifact(data["inventory"])
+        require(data["inventory"]["name"] == "development-rootfs-inventory.json",
+                "development generation requires explicit inventory metadata")
+        require(bool(record["gaps"]), "development generation must declare its integrity gap")
     elif kind == "generation":
         fields(data, "generation_id assembly_result packages artifact content_manifest verification")
         text(data["generation_id"])
@@ -644,7 +655,7 @@ def references(record: Record) -> list[tuple[str, str]]:
         return [(data["attempt"], "attempt-start")] + [(x, "package-output") for x in data["outputs"]]
     if kind == "package-output":
         return [(data["attempt"], "attempt-start")] if data["attempt"] else []
-    if kind == "generation":
+    if kind in ("generation", "development-generation"):
         return [(data["assembly_result"], "attempt-result")] + [
             (item[key], expected) for item in data["packages"]
             for key, expected in (("output", "package-output"), ("result", "attempt-result")) if item[key]]
@@ -663,6 +674,8 @@ def artifact_references(record: Record) -> list[dict]:
         return [data["recipe"]] + data["patches"] + data["materials"]
     if kind == "package-output":
         return data["artifacts"]
+    if kind == "development-generation":
+        return [data["inventory"]]
     if kind == "generation":
         return [data["artifact"], data["content_manifest"]] + data["verification"]
     return []
