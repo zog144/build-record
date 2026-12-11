@@ -15,6 +15,7 @@ from .image_build import (ingest_image_build_candidate, ingest_image_build_candi
 from .snapshot import generation_observation_snapshot
 
 __version__ = "0.8.2"
+DEVELOPMENT_GENERATION_CONTRACT = "development-generation-v1"
 __all__ = ["Record", "RecordError", "Store", "audit_generation", "canonical", "compare",
            "ingest_image_build_candidate", "ingest_image_build_candidate_checks",
            "ingest_image_build_checks", "ingest_image_build_coverage",
