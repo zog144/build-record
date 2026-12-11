@@ -4,7 +4,7 @@
 
 A small Python library and offline CLI for the Zog build provenance contract.
 It joins monthly source selections, exact build inputs, attempts, package outputs,
-rootfs generations and build-trace evidence references. Version **0.8.2**, Python
+rootfs generations and build-trace evidence references. Version **0.9.0**, Python
 **3.10+**, no runtime dependencies or daemon. Development branch: **unstable**.
 
 The first pass implements the contract and controlled integration fixtures.
@@ -66,6 +66,11 @@ Version 0.8.1 hardens that contract with frozen legacy/enriched canonical identi
 adversarial descriptor-boundary coverage, and a standalone consumer fixture for the
 stable `inspect().verification[].environment_evidence` JSON surface. See
 `docs/build-record/verification-environment.md`.
+
+Version 0.9.0 introduces a separate development-generation record, retaining canonical
+provenance without requiring a rootfs archive or asserting verified filesystem bytes.
+See [development generation and custody contract](docs/development-generation.md).
+Full generations cannot claim an explicitly development-only assembly.
 
 Version 0.8.2 pins a compatibility fixture to image-build
 `a714fe8c0fb2e3a50183937d9f3869e42ee0587d`, including its concrete

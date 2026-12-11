@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class NamespaceMigrationTests(unittest.TestCase):
     def test_canonical_namespace_and_version(self):
-        self.assertEqual(zog.build_record.__version__, "0.8.2")
+        self.assertEqual(zog.build_record.__version__, "0.9.0")
         self.assertTrue(callable(main))
         self.assertIsNone(importlib.util.find_spec("build_record"))
 

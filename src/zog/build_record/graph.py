@@ -242,6 +242,14 @@ def inspect(bundle: dict) -> dict:
                 if kind == "development-generation":
                     require(inputs["options"].get("integrity_policy") == data["integrity_policy"],
                             "development assembly policy differs")
+                else:
+                    # Legacy full assemblies did not declare an integrity policy.
+                    # Explicit development provenance cannot support a full generation.
+                    require(inputs["options"].get("integrity_policy") not in
+                            ("development", "development-final-sha256") and
+                            inputs["options"].get("artifact_format") !=
+                            "development-rootfs-inventory-v1",
+                            "full generation cannot use development assembly")
                 require({(x["output"], x["result"]) for x in inputs["dependencies"]} ==
                         {(x["output"], x["result"]) for x in data["packages"]},
                         "assembly dependencies differ from generation packages")

@@ -54,7 +54,7 @@ jobs:
           import zog.build_record
           from zog.build_record.cli import main
 
-          assert zog.build_record.__version__ == "0.8.2"
+          assert zog.build_record.__version__ == "0.9.0"
           assert callable(main)
           assert importlib.util.find_spec("build_record") is None
           PY
