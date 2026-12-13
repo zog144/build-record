@@ -5,6 +5,7 @@ on:
     branches:
       - unstable
       - main
+      - review/portable-generation-proof-20261213
   pull_request:
     branches:
       - unstable
