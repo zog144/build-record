@@ -30,13 +30,13 @@ def produce(store, host, project, generation, *, predecessor=None):
         pin=dict(month="2026-12-01", repository="fixture:catalogue",
                  revision="1"*40, path="pins/2026-12-01/commit-pin.py", digest=pin["digest"]),
         upstream=[dict(repository="fixture:upstream", revision="2"*40)], archives=[archive]))
-    materials = []
+    materials = [asset("compiler-manifest.json", canonical({"fixture": host, "generation": generation}))]
     options = {}
     if predecessor is not None:
         # Illustrative owner receipt material; no claim of real authentication.
         materials.append(asset("compiler-adoption.json", canonical(predecessor)))
         options["adopted_generation_record"] = predecessor["origin"]["record"]
-        options["adoption_receipt_digest"] = materials[0]["digest"]
+        options["adoption_receipt_digest"] = materials[-1]["digest"]
     package_inputs = put("inputs", "build-inputs", dict(package="demo", step="final",
         purpose="package", sources=[selection], recipe=asset("recipe.json", b"fixture recipe"),
         patches=[], target="x86_64-linux", options=options, environment={"LC_ALL":"C"},
